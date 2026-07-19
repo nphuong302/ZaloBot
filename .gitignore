@@ -4,4 +4,19 @@ data/
 config/service-account.json
 *.log
 
+# Nhật ký làm việc — giữ local, không đưa lên git
 docs/WORKLOG.md
+
+# Rác hệ điều hành
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+
+# Rác editor
+.vscode/
+.idea/
+*.swp

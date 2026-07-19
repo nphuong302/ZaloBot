@@ -21,10 +21,14 @@ Domain này **không bao giờ đổi**, nên webhook Zalo chỉ cần đăng k�
 cd D:\Master\Agent\ZaloBot
 copy .env.example .env
 notepad .env        (điền các giá trị — xem từng mục bên dưới)
-npm install
+npm ci
 npm run init-db
 npm run validate-content
 ```
+
+`npm ci` cài **đúng** version ghi trong `package-lock.json` — dùng khi dựng môi trường
+(máy mới, sau khi clone). Khác `npm install`: `ci` không tự sửa lockfile, nên 2 máy
+luôn giống hệt nhau; lệch là nó báo lỗi thay vì âm thầm nâng version.
 
 ## 4. Zalo OA — xem `ZALO_INTEGRATION.md`
 

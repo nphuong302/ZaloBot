@@ -28,12 +28,16 @@ Học sinh (browser) ──> link dashboard ────────────
 5. `docs/WEEKLY_CONTENT_WORKFLOW.md` — quy trình soạn bài hàng tuần (Doc → JSON)
 
 ```
-npm install
+npm ci                    # cài đúng version trong package-lock.json
 npm run init-db
 npm run validate-content
 npm run smoke-test        # test toàn bộ pipeline, không cần Zalo/LLM/Sheets
 scripts\start.bat         # chạy thật (server + ngrok)
 ```
+
+> `npm ci` để dựng lại môi trường (máy mới, sau khi clone) — cài y hệt lockfile, không sửa gì.
+> Chỉ dùng `npm install <package>` khi **thêm package mới**; nó cập nhật `package-lock.json`,
+> nhớ commit file lock đó theo.
 
 ## Demo tĩnh (không cần server)
 
