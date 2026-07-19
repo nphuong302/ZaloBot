@@ -3,24 +3,28 @@
 ## 1. Cài đặt phần mềm
 
 - **Node.js 18+**: https://nodejs.org (đã có nếu chạy được `node -v`)
-- **ngrok**: https://ngrok.com/download — tải về, giải nén `ngrok.exe` vào thư mục bất kỳ trong PATH
+- **ngrok**:
+  - Windows: https://ngrok.com/download — giải nén `ngrok.exe` vào thư mục bất kỳ trong PATH
+  - macOS: `brew install ngrok`
 
 ## 2. Lấy ngrok static domain (miễn phí, vĩnh viễn)
 
 1. Đăng ký tài khoản miễn phí tại https://dashboard.ngrok.com
 2. Vào **Setup & Installation** → chạy lệnh `ngrok config add-authtoken <token>` (token hiện trên trang)
 3. Vào **Domains** → mỗi tài khoản free được cấp 1 domain tĩnh dạng `abc123.ngrok-free.dev` — ghi lại domain này
-4. Mở `scripts/start.bat`, thay `YOUR-DOMAIN.ngrok-free.dev` bằng domain của bạn
-5. Mở `.env`, đặt `PUBLIC_BASE_URL=https://<domain-của-bạn>.ngrok-free.dev`
+4. Mở `.env`, đặt `PUBLIC_BASE_URL=https://<domain-của-bạn>.ngrok-free.dev`
+
+Chỉ cần điền **một chỗ duy nhất** này — script khởi động tự đọc domain từ `.env`,
+không phải sửa trong script nữa.
 
 Domain này **không bao giờ đổi**, nên webhook Zalo chỉ cần đăng ký 1 lần duy nhất.
 
 ## 3. Cấu hình project
 
 ```
-cd D:\Master\Agent\ZaloBot
-copy .env.example .env
-notepad .env        (điền các giá trị — xem từng mục bên dưới)
+cd <thư-mục-ZaloBot>
+copy .env.example .env      # macOS: cp .env.example .env
+notepad .env                # macOS: mở bằng editor bất kỳ
 npm ci
 npm run init-db
 npm run validate-content
@@ -56,16 +60,29 @@ phần trắc nghiệm vẫn chấm tự động bình thường.
 ## 7. Kiểm tra
 
 ```
-npm run smoke-test     (phải hiện ALL SMOKE TESTS PASSED)
-scripts\start.bat      (mở server + ngrok + trang health)
+npm run smoke-test         (phải hiện ALL SMOKE TESTS PASSED)
+scripts\start.bat          Windows — mở server + ngrok + trang health
+./scripts/start.sh         macOS/Linux (lần đầu: chmod +x scripts/start.sh)
 ```
 
 ## Hàng ngày (trong giờ học)
+
+**Windows**
 
 1. Double-click `scripts\start.bat`
 2. Chờ trang health hiện `{"status":"ok"}`
 3. Học sinh nhắn tin cho OA bình thường
 4. Hết giờ: đóng 2 cửa sổ đen (server + ngrok)
+
+**macOS**
+
+1. Mở Terminal, chạy `./scripts/start.sh`
+2. Chờ trang health hiện `{"status":"ok"}`
+3. Học sinh nhắn tin cho OA bình thường
+4. Hết giờ: nhấn **Ctrl+C** một lần — tắt cả server lẫn ngrok
+
+> ⚠️ **Không bật bot trên 2 máy cùng lúc.** ngrok free chỉ cho 1 phiên trên
+> mỗi static domain — máy thứ hai sẽ báo lỗi domain đang được dùng.
 
 ## Xem bài chờ duyệt (needs_review)
 

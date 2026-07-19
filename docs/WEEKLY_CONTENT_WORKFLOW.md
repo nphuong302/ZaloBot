@@ -12,7 +12,7 @@ cô chuyển Doc thành file JSON bằng Claude (5-10 phút/tuần), bot đọc 
 5. Lưu file vào `content/<tên-lớp>/` với đúng tên `YYYY-MM-DD_<level>.json`
    (ví dụ `content/ielts-a/2026-07-06_5.0.json`)
 6. Chạy kiểm tra: `npm run validate-content` — tất cả phải hiện ✅
-7. Xong — đến giờ học chỉ cần chạy `scripts/start.bat`
+7. Xong — đến giờ học chỉ cần chạy `scripts\start.bat` (Windows) hoặc `./scripts/start.sh` (macOS)
 
 ## Nhiều lớp
 

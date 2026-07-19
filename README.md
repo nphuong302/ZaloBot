@@ -32,7 +32,7 @@ npm ci                    # cài đúng version trong package-lock.json
 npm run init-db
 npm run validate-content
 npm run smoke-test        # test toàn bộ pipeline, không cần Zalo/LLM/Sheets
-scripts\start.bat         # chạy thật (server + ngrok)
+scripts\start.bat         # chạy thật (Windows) — macOS/Linux: ./scripts/start.sh
 ```
 
 > `npm ci` để dựng lại môi trường (máy mới, sau khi clone) — cài y hệt lockfile, không sửa gì.

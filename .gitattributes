@@ -5,6 +5,9 @@
 # File Windows phải giữ CRLF, nếu không cmd.exe chạy lỗi
 *.bat text eol=crlf
 
+# Shell script BẮT BUỘC LF — dính CRLF là bash trên Mac báo "\r: command not found"
+*.sh text eol=lf
+
 # File nhị phân — không đụng vào
 *.png binary
 *.jpg binary
