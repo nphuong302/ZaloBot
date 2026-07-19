@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo — Sổ điểm giáo viên</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f0f4f8; color: #1a202c; line-height: 1.5; }
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.2rem; margin-bottom: 4px; }
+.sub { color: #718096; font-size: .85rem; margin-bottom: 20px; }
+h2 { font-size: 1rem; margin: 24px 0 10px; }
+.card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+th { text-align: left; color: #4a5568; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; padding: 8px; border-bottom: 2px solid #e2e8f0; }
+td { padding: 10px 8px; border-bottom: 1px solid #edf2f7; vertical-align: top; }
+.chip { display: inline-block; font-size: .72rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.chip.graded { background: #f0fff4; color: #276749; }
+.chip.review { background: #fffbeb; color: #975a16; }
+.chip.assigned { background: #ebf4ff; color: #2b6cb0; }
+.review-item { border: 1px solid #fbd38d; background: #fffaf0; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+.review-item .who { font-weight: 700; margin-bottom: 4px; }
+.review-item .triage { font-size: .85rem; color: #4a5568; margin: 6px 0; }
+.conf { font-weight: 700; }
+.photo-ph { width: 110px; height: 80px; background: repeating-linear-gradient(45deg,#edf2f7,#edf2f7 8px,#e2e8f0 8px,#e2e8f0 16px); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: .7rem; color: #a0aec0; float: right; margin-left: 12px; }
+button { padding: 8px 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: .85rem; margin-right: 8px; }
+.approve { background: #38a169; color: #fff; }
+.reject { background: #e53e3e; color: #fff; }
+.quest-btn { background: #2b6cb0; color: #fff; }
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: .85rem; }
+.bar-label { width: 220px; }
+.bar-track { flex: 1; height: 14px; background: #edf2f7; border-radius: 7px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 7px; background: #e53e3e; }
+.bar-n { width: 24px; text-align: right; font-weight: 700; }
+.quest-box { background: #ebf4ff; border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-size: .88rem; display: none; }
+.done-note { color: #38a169; font-weight: 700; }
+.footer-note { text-align: center; font-size: .8rem; color: #718096; margin: 24px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>👩‍🏫 Sổ điểm & Duyệt bài — lớp ielts-a</h1>
+  <div class="sub">Thứ Hai 29/06 · dữ liệu demo · bản thật đồng bộ từ Google Sheet + SQLite</div>
+
+  <h2>⚠️ Cần cô duyệt (needs_review)</h2>
+  <div id="review-list"></div>
+
+  <h2>📋 Tất cả bài nộp hôm nay</h2>
+  <div class="card"><table>
+    <thead><tr><th>Học sinh</th><th>Phần</th><th>Loại</th><th>Trạng thái</th><th>Điểm / Ghi chú</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+
+  <h2>📉 Điểm yếu theo học sinh (nguồn tạo quest)</h2>
+  <div class="card" id="weak-panel"></div>
+
+  <p class="footer-note">⚠️ Bản demo tĩnh — nút bấm chỉ đổi trạng thái trên trang này.</p>
+</main>
+<script>
+const SUBS = [
+  { student:"Nguyễn Văn An", task:"Listening — Record score", type:"fill_blank", status:"graded", note:"14/20" },
+  { student:"Nguyễn Văn An", task:"Sổ ghi lỗi sai (ảnh)", type:"photo_submit", status:"needs_review",
+    triage:{ completed:true, confidence:0.62, note:"Ảnh hơi mờ, chỉ đếm được 2 dòng lỗi (rubric yêu cầu ≥3)." } },
+  { student:"Nguyễn Văn An", task:"Distractor MCQ", type:"mcq", status:"graded", note:"0/1 — chọn C, đáp án A" },
+  { student:"Trần Thị Bình", task:"Distractor MCQ", type:"mcq", status:"graded", note:"1/1" },
+  { student:"Trần Thị Bình", task:"Reflection", type:"open_text", status:"graded",
+    triage:{ completed:true, confidence:0.91, note:"Điền đủ 2 vế, cụ thể và đúng chủ đề." } },
+  { student:"Lê Minh Châu", task:"Vocabulary notes (ảnh)", type:"photo_submit", status:"needs_review",
+    triage:{ completed:false, confidence:0.55, note:"Ảnh chụp mục lục sách, không thấy notes từ vựng." } },
+  { student:"Lê Minh Châu", task:"Reading — Record score", type:"fill_blank", status:"graded", note:"6/14" }
+];
+const WEAK = [
+  { student:"Nguyễn Văn An", cats:[["Choose the distractor",3],["Vocabulary gap",1]] },
+  { student:"Lê Minh Châu", cats:[["Vocabulary gap",4],["Can't locate the information",2]] },
+  { student:"Trần Thị Bình", cats:[["Spelling/grammar",1]] }
+];
+const QUEST_SAMPLES = {
+  "Nguyễn Văn An": "🎯 Quest: Distractor Hunt (15p)\nNghe lại Cam 17 Test 1 Section 2, câu 14–17. Với MỖI câu, ghi ra: (1) đáp án đúng, (2) distractor trong bài, (3) vì sao distractor sai. Nộp bằng tin nhắn cho bot.",
+  "Lê Minh Châu": "🎯 Quest: Vocab Rescue (15p)\nChọn 5 từ em sai trong tuần, mỗi từ viết 1 câu ví dụ của riêng em + 1 collocation. Chụp ảnh gửi bot.",
+  "Trần Thị Bình": "🎯 Quest: Spelling Sprint (10p)\nViết lại 10 từ hay sai chính tả 3 lần mỗi từ, che đi và tự kiểm tra. Chụp ảnh kết quả gửi bot."
+};
+
+function esc(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function chip(st){ const m = {graded:['graded','✓ graded'],needs_review:['review','⚠ needs review'],assigned:['assigned','assigned']}; return '<span class="chip ' + m[st][0] + '">' + m[st][1] + '</span>'; }
+
+function renderRows() {
+  document.getElementById('rows').innerHTML = SUBS.map(s =>
+    '<tr><td>' + esc(s.student) + '</td><td>' + esc(s.task) + '</td><td>' + s.type + '</td><td>' + chip(s.status) + '</td><td>' +
+    esc(s.note || (s.triage ? s.triage.note + ' (conf ' + s.triage.confidence + ')' : '')) + '</td></tr>').join('');
+}
+
+function renderReview() {
+  const items = SUBS.filter(s => s.status === 'needs_review');
+  document.getElementById('review-list').innerHTML = items.length === 0
+    ? '<div class="card done-note">✅ Không còn bài nào chờ duyệt.</div>'
+    : items.map((s,i) =>
+      '<div class="review-item" id="rv-' + i + '">' +
+      (s.type === 'photo_submit' ? '<div class="photo-ph">📷 ảnh bài làm</div>' : '') +
+      '<div class="who">' + esc(s.student) + ' — ' + esc(s.task) + '</div>' +
+      '<div class="triage">🤖 Bot: ' + (s.triage.completed ? 'có vẻ ĐÃ làm' : 'có vẻ CHƯA làm') +
+      ' · độ tin cậy <span class="conf">' + Math.round(s.triage.confidence*100) + '%</span><br>' + esc(s.triage.note) + '</div>' +
+      '<button class="approve" onclick="decide(' + i + ', true)">✓ Chấp nhận</button>' +
+      '<button class="reject" onclick="decide(' + i + ', false)">✗ Yêu cầu làm lại</button></div>').join('');
+}
+
+function decide(i, ok) {
+  const items = SUBS.filter(s => s.status === 'needs_review');
+  const sub = items[i];
+  sub.status = 'graded';
+  sub.note = ok ? 'Cô duyệt: đạt' : 'Cô duyệt: làm lại';
+  renderReview(); renderRows();
+}
+
+function renderWeak() {
+  const maxN = 4;
+  document.getElementById('weak-panel').innerHTML = WEAK.map((w,i) =>
+    '<div style="margin-bottom:16px"><b>' + esc(w.student) + '</b>' +
+    w.cats.map(([cat,n]) =>
+      '<div class="bar-row"><span class="bar-label">' + esc(cat) + '</span>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + (n/maxN*100) + '%"></div></div>' +
+      '<span class="bar-n">' + n + '</span></div>').join('') +
+    '<button class="quest-btn" onclick="showQuest(' + i + ')">✨ Tạo quest cá nhân hoá</button>' +
+    '<div class="quest-box" id="q-' + i + '"></div></div>').join('');
+}
+
+function showQuest(i) {
+  const box = document.getElementById('q-' + i);
+  box.style.display = 'block';
+  box.textContent = QUEST_SAMPLES[WEAK[i].student] + '\n\n(bản thật: LLM sinh quest từ lịch sử lỗi sai, gửi cho học sinh lần nhắn "task" tiếp theo)';
+  box.style.whiteSpace = 'pre-wrap';
+}
+
+renderRows(); renderReview(); renderWeak();
+</script>
+</body>
+</html>

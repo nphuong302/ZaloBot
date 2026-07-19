@@ -1,0 +1,70 @@
+{
+  "class_id": "demo-class",
+  "date": "2026-07-06",
+  "day_of_week": "Mon",
+  "level": "5.0",
+  "level_label": "Core",
+  "tasks": [
+    {
+      "id": "mon-5.0-listening-1",
+      "type": "mcq",
+      "section": "Listening",
+      "title": "Work experience for veterinary science students",
+      "question": "What does the speaker say students must bring on the first day?",
+      "options": ["Waterproof boots", "A signed consent form", "Their own stethoscope", "A packed lunch"],
+      "answer_key": "B",
+      "points": 1,
+      "error_category": "cant_locate_information"
+    },
+    {
+      "id": "mon-5.0-listening-2",
+      "type": "mcq",
+      "section": "Listening",
+      "title": "Work experience for veterinary science students",
+      "question": "The placement lasts for how many weeks?",
+      "options": ["Two", "Three", "Four", "Six"],
+      "answer_key": "A",
+      "points": 1,
+      "error_category": "distractor_choice"
+    },
+    {
+      "id": "mon-5.0-vocab-1",
+      "type": "fill_blank",
+      "section": "Vocabulary",
+      "prompt": "A wrong answer choice designed to mislead test takers is called a ______.",
+      "answer_key": ["distractor", "distracter"],
+      "points": 1,
+      "error_category": "vocabulary_gap"
+    },
+    {
+      "id": "mon-5.0-vocab-2",
+      "type": "fill_blank",
+      "section": "Vocabulary",
+      "prompt": "Scientists hope to bring back ______ species like the woolly mammoth. (adjective: no longer existing)",
+      "answer_key": ["extinct"],
+      "points": 1,
+      "error_category": "vocabulary_gap"
+    },
+    {
+      "id": "mon-5.0-reading-1",
+      "type": "open_text",
+      "section": "Reading",
+      "title": "History of bringing back extinct species",
+      "instructions": "Đọc passage (20 phút), sau đó nhắn cho bot 3 ý chính của bài đọc bằng tiếng Anh (mỗi ý 1 câu).",
+      "rubric": "Student must send 3 sentences in English, each stating one main idea of a reading passage about de-extinction / bringing back extinct species. Accept paraphrases; reject empty, single-word, or clearly off-topic replies.",
+      "points": 3
+    },
+    {
+      "id": "mon-5.0-errorlog-1",
+      "type": "photo_submit",
+      "section": "Error Log",
+      "instructions": "Chụp ảnh sổ ghi lỗi sai hôm nay (ít nhất 3 lỗi, mỗi lỗi ghi rõ loại: Can't locate / Distractor / Vocabulary gap / Spelling).",
+      "rubric": "Photo must show a handwritten or typed error log page with at least 3 entries, each entry labelled with an error category (Can't locate the information, Choose the distractor, Vocabulary gap, or Spelling/grammar). A photo of anything else, or fewer than 3 entries, is incomplete.",
+      "points": 1
+    }
+  ],
+  "recurring": {
+    "score_field_label": "Record your score: __/__",
+    "error_log_required": true
+  }
+}

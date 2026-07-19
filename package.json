@@ -1,0 +1,22 @@
+{
+  "name": "zalobot",
+  "version": "0.1.0",
+  "description": "Zalo OA bot for IELTS daily challenges: task delivery, dashboard quizzes, submission tracking, LLM triage, personalised quests",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "init-db": "node scripts/init-db.js",
+    "validate-content": "node scripts/validate-content.js",
+    "smoke-test": "node scripts/smoke-test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "dotenv": "^16.4.0",
+    "express": "^4.19.0",
+    "googleapis": "^140.0.0",
+    "openai": "^6.48.0"
+  }
+}

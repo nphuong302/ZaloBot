@@ -1,0 +1,12 @@
+# Chuẩn hoá line ending: lưu LF trong repo, checkout theo OS.
+# Tránh diff giả khi làm việc trên nhiều máy.
+* text=auto
+
+# File Windows phải giữ CRLF, nếu không cmd.exe chạy lỗi
+*.bat text eol=crlf
+
+# File nhị phân — không đụng vào
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.sqlite3 binary
